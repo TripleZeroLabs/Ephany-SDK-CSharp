@@ -13,8 +13,23 @@ if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiKey))
     return;
 }
 
-var opts = new EphanyClientOptions(baseUrl, apiKey, EphanyClientOptions.AuthScheme.ApiKey);
+var opts = new EphanyClientOptions(baseUrl, apiKey, EphanyClientOptions.AuthScheme.ApiKey)
+{
+    // The workspace the key is assigned to. Unset: the deprecated top-level routes (Open Ephany only).
+    WorkspaceSlug = Environment.GetEnvironmentVariable("EPHANY_WORKSPACE")
+};
 using var client = new EphanyClient(opts);
+
+try
+{
+    var server = await client.GetServerVersionAsync();
+    Console.WriteLine($"Server: Ephany Framework {server?.Version ?? "older than 0.2.0"} at {baseUrl}");
+    Console.WriteLine($"Workspace: {(string.IsNullOrWhiteSpace(opts.WorkspaceSlug) ? "not set (EPHANY_WORKSPACE)" : opts.WorkspaceSlug)}");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Could not read the server version: {ex.Message}");
+}
 
 bool keepRunning = true;
 

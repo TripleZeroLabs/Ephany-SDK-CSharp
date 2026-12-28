@@ -8,8 +8,10 @@ namespace Ephany.Framework.Sdk
     public class EphanyClientOptions
     {
         /// <summary>
-        /// The base URL of the Ephany API (e.g., "https://api.ephany.io").
-        /// Trailing slashes are automatically removed during initialization.
+        /// The root address of the Ephany API (e.g., "https://api.ephany.io"), used exactly as given.
+        /// Include a path only if your server has one: Framework releases before 0.4.0 serve the
+        /// API under "/api", so they need "https://your-server/api".
+        /// A trailing slash is optional.
         /// </summary>
         public string BaseUrl { get; set; }
 
@@ -23,6 +25,19 @@ namespace Ephany.Framework.Sdk
         /// Flags whether the authentication is an API key or authentication token
         /// </summary>
         public AuthScheme Scheme { get; }
+
+        /// <summary>
+        /// The slug of the workspace whose content the client reads (e.g., "open-ephany").
+        /// Requires Ephany Framework 0.2.0 or later.
+        /// <br/>
+        /// An API key works only in the workspace it is assigned to. A user token works in every
+        /// workspace the user belongs to; see <see cref="EphanyClient.GetWorkspacesAsync"/>.
+        /// <br/>
+        /// When null or empty, the client uses the Framework's deprecated top-level routes. On
+        /// Framework 0.2.0 and later those show the Open Ephany workspace only, and they will be
+        /// removed, so set this for any server that has workspaces.
+        /// </summary>
+        public string? WorkspaceSlug { get; set; }
 
         /// <summary>
         /// The request timeout in seconds. Defaults to 100 seconds.

@@ -19,5 +19,11 @@ namespace Ephany.Framework.Sdk.Models
         /// </summary>
         [JsonProperty("name")]
         public string Name { get; set; }
+
+        /// <summary>
+        /// A longer description of the category. Empty if none was written.
+        /// </summary>
+        [JsonProperty("description")]
+        public string Description { get; set; }
     }
 }

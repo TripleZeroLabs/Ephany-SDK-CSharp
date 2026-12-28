@@ -7,7 +7,7 @@
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>Ephany.Framework.Sdk</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Jay Merlan</Authors>
     <Company>Triple Zero Labs</Company>
     <RepositoryUrl>https://github.com/TripleZeroLabs/Ephany-SDK-CSharp</RepositoryUrl>
@@ -17,10 +17,17 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Description>.NET SDK for interacting with the Ephany Framework</Description>
     <PackageProjectUrl>http://ephany.io</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>Supports Ephany Framework 0.4: workspaces, the API at the server's root, and the server version. See https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">

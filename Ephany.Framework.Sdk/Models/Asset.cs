@@ -114,6 +114,12 @@ namespace Ephany.Framework.Sdk.Models
         [JsonProperty("files")]
         public List<AssetFile> Files { get; set; } = new List<AssetFile>();
 
+        /// <summary>
+        /// The assets this one is assembled from. Empty if it is not an assembly.
+        /// </summary>
+        [JsonProperty("components")]
+        public List<AssetComponent> Components { get; set; } = new List<AssetComponent>();
+
         // --- SDK Helper Properties (Not in JSON, but useful for Revit) ---
 
         /// <summary>

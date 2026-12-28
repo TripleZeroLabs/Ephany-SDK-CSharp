@@ -1,0 +1,40 @@
+﻿# Changelog
+
+All notable changes to the Ephany .NET SDK. Versions follow MAJOR.MINOR.PATCH; while MAJOR is 0, a
+breaking change bumps MINOR. Each release is tagged `v<version>`, matching `<Version>` in
+`Ephany.Framework.Sdk.csproj`.
+
+## [0.2.0] - 2026-12-28
+
+Supports Ephany Framework 0.4.0. Works with 0.2.0 and later.
+
+### Added
+- `EphanyClientOptions.WorkspaceSlug`: reads assets from `/workspaces/{slug}/`, where the Framework
+  has kept all content since 0.2.0.
+- `EphanyClient.GetWorkspacesAsync()`: the workspaces the signed-in user belongs to, and their role.
+- `EphanyClient.GetServerVersionAsync()`: the Framework release the server runs.
+- `Asset.Components` and `Category.Description`, which the API already sent.
+- The NuGet package includes the README and release notes.
+
+### Changed
+- The base URL is documented as the API's root, with no `/api`, as Framework 0.4.0 serves it. A base
+  URL ending in `/api` still works, and is required for Framework releases before 0.4.0.
+- A refused credential (401 or 403) throws `UnauthorizedAccessException` from every method that
+  returns data, including `SearchAssetsAsync`, and the message includes the server's explanation.
+- `SearchAssetsAsync` rejects a page or page size below 1, as `GetAssetPageAsync` does.
+
+### Deprecated
+- Leaving `WorkspaceSlug` unset. It uses the Framework's top-level routes, which show the Open Ephany
+  workspace only and will be removed.
+
+### Fixed
+- `pageSize` had no effect: it was sent under a name the API ignores, so every page held 50 items.
+  It now works, up to the API's limit of 200 (`EphanyClient.MaxPageSize`). Code that relied on
+  getting 50 items without asking for them now gets the default of 20.
+
+## [0.1.0] - 2026-01-06
+
+Initial release.
+
+[0.2.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/releases/tag/v0.1.0
