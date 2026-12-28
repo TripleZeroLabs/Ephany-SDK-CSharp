@@ -199,5 +199,26 @@ Editor's or Admin's user token. `Members`, `Users` and the workspace methods req
 | `EphanyApiException` | The API answered with another error. `StatusCode` is 400 for rejected values and 404 for a missing record; the message says which field and why |
 | `InvalidOperationException` | `WorkspaceSlug` is not set and the call needs it |
 
+## Running the sample console app
+
+You need a running Ephany Framework and an API key from it.
+
+1. In your **Ephany Framework** folder, create a key. It works only in the workspace you name:
+
+   ```
+   python manage.py create_apikey "SDK sample" --workspace open-ephany
+   ```
+
+   On a hosted server, ask an administrator to add one in the admin, under **API clients**.
+
+2. Save the key as a Windows user environment variable named `EPHANY_API_KEY`, then restart
+   Visual Studio.
+
+3. Run `Ephany.Framework.Sdk.Console`. It uses `http://127.0.0.1:8000` and the `open-ephany`
+   workspace. To change either, edit `launchSettings.json`.
+
+**Never put a key in `launchSettings.json` or any other committed file.** If one is ever
+published, deactivate it in the admin; deleting it from the file is not enough.
+
 ## License
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.

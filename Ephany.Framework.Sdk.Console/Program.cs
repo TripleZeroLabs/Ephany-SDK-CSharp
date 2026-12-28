@@ -2,21 +2,25 @@
 using Ephany.Framework.Sdk.Models;
 using System.Text;
 
-//string? baseUrl = Environment.GetEnvironmentVariable("EPHANY_BASE_URL");
-//string? apiKey = Environment.GetEnvironmentVariable("EPHANY_API_KEY");
-string? baseUrl = Environment.GetEnvironmentVariable("EPHANY_BASE_URL_LOCAL");
-string? apiKey = Environment.GetEnvironmentVariable("EPHANY_API_KEY_LOCAL");
+string? baseUrl = Environment.GetEnvironmentVariable("EPHANY_BASE_URL");
+string? apiKey = Environment.GetEnvironmentVariable("EPHANY_API_KEY");
+string? workspace = Environment.GetEnvironmentVariable("EPHANY_WORKSPACE");
 
-if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiKey))
+var missing = new List<string>();
+if (string.IsNullOrWhiteSpace(baseUrl)) missing.Add("EPHANY_BASE_URL");
+if (string.IsNullOrWhiteSpace(apiKey)) missing.Add("EPHANY_API_KEY");
+if (string.IsNullOrWhiteSpace(workspace)) missing.Add("EPHANY_WORKSPACE");
+
+if (missing.Count > 0)
 {
-    Console.WriteLine("Error: Please set EPHANY_BASE_URL and EPHANY_API_KEY environment variables.");
+    Console.WriteLine($"Error: Environment variable not set: {string.Join(", ", missing)}.");
+    Console.WriteLine("See \"Running the sample console app\" in README.md.");
     return;
 }
 
-var opts = new EphanyClientOptions(baseUrl, apiKey, EphanyClientOptions.AuthScheme.ApiKey)
+var opts = new EphanyClientOptions(baseUrl!, apiKey!, EphanyClientOptions.AuthScheme.ApiKey)
 {
-    // The workspace the key is assigned to. Unset: the deprecated top-level routes (Open Ephany only).
-    WorkspaceSlug = Environment.GetEnvironmentVariable("EPHANY_WORKSPACE")
+    WorkspaceSlug = workspace
 };
 using var client = new EphanyClient(opts);
 
@@ -24,7 +28,7 @@ try
 {
     var server = await client.GetServerVersionAsync();
     Console.WriteLine($"Server: Ephany Framework {server?.Version ?? "older than 0.2.0"} at {baseUrl}");
-    Console.WriteLine($"Workspace: {(string.IsNullOrWhiteSpace(opts.WorkspaceSlug) ? "not set (EPHANY_WORKSPACE)" : opts.WorkspaceSlug)}");
+    Console.WriteLine($"Workspace: {workspace}");
 }
 catch (Exception ex)
 {
