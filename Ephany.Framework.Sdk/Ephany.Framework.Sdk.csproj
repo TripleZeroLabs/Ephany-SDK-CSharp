@@ -7,9 +7,9 @@
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>Ephany.Framework.Sdk</PackageId>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Authors>Jay Merlan</Authors>
-    <Company>Triple Zero Labs</Company>
+    <Company>Triple Zero Labs, LLC</Company>
     <RepositoryUrl>https://github.com/TripleZeroLabs/Ephany-SDK-CSharp</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
 
@@ -18,6 +18,8 @@
     <Description>.NET SDK for interacting with the Ephany Framework</Description>
     <PackageProjectUrl>http://ephany.io</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageTags>ephany;bim;revit;asset-management;sdk;api-client</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>Covers the whole Ephany Framework 0.4 API: read and write the catalog, projects, snapshots, standards, vendors, members and users. See https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md</PackageReleaseNotes>
   </PropertyGroup>
@@ -28,6 +30,7 @@
 
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\assets\icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
@@ -36,5 +39,15 @@
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
   </ItemGroup>
+
+  <!-- The library signing/sign.ps1 signs with. Not referenced by the SDK or its package. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <PackageDownload Include="Microsoft.Trusted.Signing.Client" Version="[1.0.60]" />
+  </ItemGroup>
+
+  <!-- Runs in each framework's own build, which finishes before the package is made. -->
+  <Target Name="SignOutput" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' != '' and '$(OS)' == 'Windows_NT'">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\signing\sign.ps1&quot; -File &quot;$(TargetPath)&quot;" ContinueOnError="true" StandardOutputImportance="high" />
+  </Target>
 
 </Project>

@@ -12,16 +12,21 @@ The official .NET client for interacting with the **Ephany Framework**. This SDK
 * **Multi-Targeting:** Compatible with .NET Framework 4.8 (legacy Revit versions) and .NET Framework 8 (for Revit 2025 and up).
 
 ## Installation
-*Currently in v0.3.0. See the [changelog](https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md).*
+*Currently in v0.3.1. See the [changelog](https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md).*
 
 | SDK | Ephany Framework |
 | --- | --- |
 | 0.2.x, 0.3.x | 0.2.0 and later, tested with 0.4.0 |
 | 0.1.0 | Before 0.2.0. On later servers it only sees the Open Ephany workspace |
 
-1.  Download the latest release from the Releases Page.
-2.  Add a reference to `Ephany.Framework.Sdk.dll` in your Visual Studio project.
-3.  Ensure you have `Newtonsoft.Json` installed via NuGet.
+Install it from [nuget.org](https://www.nuget.org/packages/Ephany.Framework.Sdk):
+
+```
+dotnet add package Ephany.Framework.Sdk
+```
+
+In Visual Studio, use **Manage NuGet Packages** and search for `Ephany.Framework.Sdk`. Either way,
+`Newtonsoft.Json` is installed with it.
 
 ## Getting Started
 

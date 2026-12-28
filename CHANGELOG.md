@@ -4,6 +4,17 @@ All notable changes to the Ephany .NET SDK. Versions follow MAJOR.MINOR.PATCH; w
 breaking change bumps MINOR. Each release is tagged `v<version>`, matching `<Version>` in
 `Ephany.Framework.Sdk.csproj`.
 
+## [0.3.1] - 2026-12-28
+
+The same code as 0.3.0, packaged for nuget.org.
+
+### Added
+- The DLLs are signed by Triple Zero Labs LLC.
+- A package icon and search tags.
+
+### Changed
+- The README installs the SDK from nuget.org.
+
 ## [0.3.0] - 2026-12-28
 
 Covers the rest of the Ephany Framework 0.4.0 API.
@@ -58,6 +69,7 @@ Supports Ephany Framework 0.4.0. Works with 0.2.0 and later.
 
 Initial release.
 
+[0.3.1]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/releases/tag/v0.1.0

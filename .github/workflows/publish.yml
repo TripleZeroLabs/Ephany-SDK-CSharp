@@ -1,0 +1,87 @@
+name: Publish to NuGet
+
+# Publishes the package attached to a GitHub release:
+#
+#   1. Bump <Version> in Ephany.Framework.Sdk.csproj and update CHANGELOG.md.
+#   2. Commit, tag v<version>, and build in Release from that commit.
+#   3. gh release create v<version> <the .nupkg and .snupkg> --notes-file <notes>
+#
+# DLLs are signed only on the maintainer's machine, by the Release build (signing/sign.ps1).
+# This workflow never builds. It pushes that exact .nupkg to nuget.org, after checking that
+# its version matches the tag and every DLL has a valid Triple Zero Labs LLC signature.
+#
+# Authentication uses NuGet Trusted Publishing: no stored API key. It needs a policy for
+# TripleZeroLabs/Ephany-SDK-CSharp + publish.yml on the TripleZeroLabs nuget.org account.
+#
+# To publish an existing release by hand: gh workflow run publish.yml -f tag=v0.3.1
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose attached package should be published (e.g. v0.3.1)
+        required: true
+
+permissions:
+  contents: read
+  id-token: write   # required for NuGet Trusted Publishing (OIDC)
+
+jobs:
+  publish:
+    runs-on: windows-latest
+
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+    steps:
+      - name: Check tag
+        shell: pwsh
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') { throw "'$env:TAG' is not a release tag like v1.2.3." }
+
+      - name: Download the package from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern '*.nupkg' --pattern '*.snupkg' --dir nupkg
+
+      - name: Verify version and signatures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkgs = @(Get-ChildItem nupkg | Where-Object Extension -eq '.nupkg')
+          if ($pkgs.Count -ne 1) { throw "Expected exactly one .nupkg on release $env:TAG, found $($pkgs.Count)." }
+
+          $extract = Join-Path $env:RUNNER_TEMP 'pkg'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::ExtractToDirectory($pkgs[0].FullName, $extract)
+
+          $nuspec  = [xml](Get-Content (Get-ChildItem $extract -Filter *.nuspec).FullName)
+          $version = $nuspec.package.metadata.version
+          if ("v$version" -ne $env:TAG) { throw "Package version $version does not match release tag $env:TAG." }
+
+          $dlls = @(Get-ChildItem (Join-Path $extract 'lib') -Recurse -Filter *.dll)
+          if ($dlls.Count -eq 0) { throw 'No DLLs found under lib/ in the package.' }
+          foreach ($dll in $dlls) {
+              $sig = Get-AuthenticodeSignature $dll.FullName
+              $who = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '(unsigned)' }
+              Write-Host "$($dll.Directory.Name)/$($dll.Name): $($sig.Status) - $who"
+              if ($sig.Status -ne 'Valid' -or $who -notlike 'CN=Triple Zero Labs LLC,*') {
+                  throw "$($dll.Directory.Name)/$($dll.Name) is not validly signed by Triple Zero Labs LLC. Refusing to publish."
+              }
+          }
+
+      - name: NuGet login (Trusted Publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: TripleZeroLabs   # nuget.org account that owns the package and the trusted-publishing policy
+
+      # Also pushes the .snupkg symbols beside it, when the release has them.
+      - name: Push to NuGet
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push (Get-ChildItem nupkg | Where-Object Extension -eq '.nupkg').FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY

@@ -36,3 +36,6 @@ secrets.json
 ## Mac / OS Specific (just in case)
 .DS_Store
 Thumbs.db
+
+# Code signing account details
+signing/signing-metadata.json
