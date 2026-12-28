@@ -7,15 +7,16 @@ The official .NET client for interacting with the **Ephany Framework**. This SDK
 ## Features
 * **Hybrid Authentication:** Seamless support for both Machine-to-Machine (API Key) and User-Interactive (Auth Token) workflows.
 * **Asset Browsing:** Search, filter, and paginate through your asset library.
-* **Type Safety:** Full C# models for Assets, Files, Manufacturers, and Categories.
+* **The Whole API:** Read and write the catalog, projects, snapshots, standards, vendors, workspace members and users.
+* **Type Safety:** Full C# models for every resource.
 * **Multi-Targeting:** Compatible with .NET Framework 4.8 (legacy Revit versions) and .NET Framework 8 (for Revit 2025 and up).
 
 ## Installation
-*Currently in v0.2.0. See the [changelog](https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md).*
+*Currently in v0.3.0. See the [changelog](https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md).*
 
 | SDK | Ephany Framework |
 | --- | --- |
-| 0.2.x | 0.2.0 and later, tested with 0.4.0 |
+| 0.2.x, 0.3.x | 0.2.0 and later, tested with 0.4.0 |
 | 0.1.0 | Before 0.2.0. On later servers it only sees the Open Ephany workspace |
 
 1.  Download the latest release from the Releases Page.
@@ -62,8 +63,9 @@ Use this for desktop plugins (Revit, AutoCAD, Rhino, etc.) where a user logs in 
 ```csharp
 using Ephany.Framework.Sdk;
 
-// Assume you retrieved this token via your login UI
-string userToken = "a1b2c3d4e5f6..."; 
+// Exchange the username and password from your login UI for a token
+var login = await EphanyClient.LoginAsync("http://127.0.0.1:8000", username, password);
+string userToken = login.Token;
 
 var opts = new EphanyClientOptions(
     "http://127.0.0.1:8000",
@@ -131,6 +133,71 @@ public async Task LoadFurnitureAsync()
     }
 }
 ```
+
+### 4. Every Other Resource
+Each kind of record is a property of the client: `Assets`, `Categories`, `Manufacturers`,
+`Attributes`, `AttributeChoices`, `Files`, `Vendors`, `VendorProducts`, `Prototypes`,
+`PrototypeItems`, `Sites`, `Projects`, `Snapshots`, `Instances`, `Members` and `Users`. They share the
+same methods:
+
+| Method | Does |
+| --- | --- |
+| `GetPageAsync(page, pageSize, query)` | One page |
+| `GetAllAsync(query)` | Everything that matches |
+| `GetAsync(id)` | One record |
+| `CreateAsync(input)` | Creates a record |
+| `UpdateAsync(id, input)` | Changes the properties you assigned, and no others |
+| `DeleteAsync(id)` | Deletes permanently |
+
+```csharp
+// Search, filter and sort. The server's /docs/ page lists what each resource supports.
+var live = await client.Projects.GetAllAsync(
+    new ListQuery { Search = "store", Ordering = "-go_live_date" }.Where("status", ProjectStatus.Green));
+
+var project = await client.Projects.CreateAsync(new ProjectInput { JobId = "J-100", Name = "New store" });
+
+// Only the city changes. Assigning null clears a value; leaving it out keeps it.
+await client.Projects.UpdateAsync(project.Id, new ProjectInput { City = "Manila" });
+
+// Copy a standard into the project, then compare the result with it
+var made = await client.Projects.InstantiateAsync(project.Id, prototypeId, "Phase 1", DateTime.Today);
+var drift = await client.Snapshots.GetDriftAsync(made.Snapshot.Id);
+
+// Where an asset is installed, and what replacing it would cost
+var summary = await client.Assets.GetSummaryAsync(assetId);
+```
+
+**Measurements.** The API converts them to the user's units, given in `asset.DisplayUnits`. Say which
+units you are writing in with `InputUnits`:
+
+```csharp
+await client.Assets.UpdateAsync(assetId, new AssetInput
+{
+    OverallHeight = 6.5,
+    InputUnits = new Dictionary<string, string> { ["length"] = "ft" }
+});
+```
+
+**Files.** Upload one, then attach it. `FileIds` replaces the whole list, so include the files to keep:
+
+```csharp
+var family = await client.Files.UploadAsync(FileUpload.FromPath(@"C:\Families\Rack.rfa"), AssetFileCategory.RevitFamily);
+await client.Assets.UpdateAsync(asset.Id, new AssetInput
+{
+    FileIds = asset.Files.Select(f => f.Id).Append(family.Id).ToList()
+});
+```
+
+**What each credential can do.** Writing content requires `WorkspaceSlug`, and an API key or an
+Editor's or Admin's user token. `Members`, `Users` and the workspace methods require a user token.
+
+### 5. Errors
+
+| Exception | Means |
+| --- | --- |
+| `UnauthorizedAccessException` | The credential was refused, or its role does not allow this |
+| `EphanyApiException` | The API answered with another error. `StatusCode` is 400 for rejected values and 404 for a missing record; the message says which field and why |
+| `InvalidOperationException` | `WorkspaceSlug` is not set and the call needs it |
 
 ## License
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.

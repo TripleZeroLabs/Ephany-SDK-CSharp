@@ -7,7 +7,7 @@
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>Ephany.Framework.Sdk</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>Jay Merlan</Authors>
     <Company>Triple Zero Labs</Company>
     <RepositoryUrl>https://github.com/TripleZeroLabs/Ephany-SDK-CSharp</RepositoryUrl>
@@ -19,7 +19,7 @@
     <PackageProjectUrl>http://ephany.io</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Supports Ephany Framework 0.4: workspaces, the API at the server's root, and the server version. See https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>Covers the whole Ephany Framework 0.4 API: read and write the catalog, projects, snapshots, standards, vendors, members and users. See https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

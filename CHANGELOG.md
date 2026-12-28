@@ -4,6 +4,28 @@ All notable changes to the Ephany .NET SDK. Versions follow MAJOR.MINOR.PATCH; w
 breaking change bumps MINOR. Each release is tagged `v<version>`, matching `<Version>` in
 `Ephany.Framework.Sdk.csproj`.
 
+## [0.3.0] - 2026-12-28
+
+Covers the rest of the Ephany Framework 0.4.0 API.
+
+### Added
+- Resources on `EphanyClient` for reading, creating, updating and deleting: `Assets`, `Categories`,
+  `Manufacturers`, `Attributes`, `AttributeChoices`, `Files`, `Vendors`, `VendorProducts`,
+  `Prototypes`, `PrototypeItems`, `Sites`, `Projects`, `Snapshots`, `Instances`, `Members`, `Users`.
+- `ListQuery`, to search, filter and sort any list.
+- `Assets.GetSummaryAsync`, `Assets.GetCategoriesAsync`, `Assets.GetManufacturersAsync`,
+  `Projects.InstantiateAsync` and `Snapshots.GetDriftAsync`.
+- File uploads: `Files.UploadAsync` and `ReplaceAsync`, `Assets.SetCatalogImageAsync`,
+  `Manufacturers.SetLogoAsync` and `Projects.SetPortfolioImageAsync`.
+- `EphanyClient.LoginAsync`, and `GetWorkspaceAsync`, `CreateWorkspaceAsync` and
+  `RenameWorkspaceAsync`.
+- `EphanyApiException`, with the status and the reason the API gave for each rejected field.
+
+### Changed
+- Error answers other than 401 and 403 throw `EphanyApiException`. It derives from `Exception`, which
+  was thrown before, so existing `catch` blocks still work.
+- `GetAllAssetsAsync` asks for 200 assets at a time instead of 50.
+
 ## [0.2.0] - 2026-12-28
 
 Supports Ephany Framework 0.4.0. Works with 0.2.0 and later.
@@ -36,5 +58,6 @@ Supports Ephany Framework 0.4.0. Works with 0.2.0 and later.
 
 Initial release.
 
+[0.3.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/releases/tag/v0.1.0
