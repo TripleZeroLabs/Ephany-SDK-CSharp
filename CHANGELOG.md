@@ -4,7 +4,7 @@ All notable changes to the Ephany .NET SDK. Versions follow MAJOR.MINOR.PATCH; w
 breaking change bumps MINOR. Each release is tagged `v<version>`, matching `<Version>` in
 `Ephany.Framework.Sdk.csproj`.
 
-## [0.4.0] - 2026-12-28
+## [0.4.0] - 2026-12-29
 
 Supports Ephany Framework 0.5.0.
 
