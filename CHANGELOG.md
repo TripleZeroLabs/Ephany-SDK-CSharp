@@ -4,6 +4,23 @@ All notable changes to the Ephany .NET SDK. Versions follow MAJOR.MINOR.PATCH; w
 breaking change bumps MINOR. Each release is tagged `v<version>`, matching `<Version>` in
 `Ephany.Framework.Sdk.csproj`.
 
+## [0.4.0] - 2026-12-28
+
+Supports Ephany Framework 0.5.0.
+
+### Added
+- `Manufacturer.Code` and `ManufacturerInput.Code`, a manufacturer's ID: up to 4 characters, and
+  unique in the workspace regardless of case. Older servers ignore it.
+- `Manufacturers.SuggestCodeAsync`, which returns an unused ID based on a name.
+- `ManufacturerInput.UpdateTypeIds`, to change the prefix of the manufacturer's Type IDs along with its
+  `Code`, and `Manufacturers.GetTypeIdChangesAsync` to preview that.
+
+**Framework 0.5.0 requires `Code` to create a manufacturer.** Code that creates one, with any version
+of the SDK, must be updated to send it before the server is.
+
+From Framework 0.5.0, an asset's `TypeId` is also unique regardless of case. Writing one that differs
+from another asset's only by case throws `EphanyApiException`.
+
 ## [0.3.1] - 2026-12-28
 
 The same code as 0.3.0, packaged for nuget.org.
@@ -69,6 +86,7 @@ Supports Ephany Framework 0.4.0. Works with 0.2.0 and later.
 
 Initial release.
 
+[0.4.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/compare/v0.1.0...v0.2.0

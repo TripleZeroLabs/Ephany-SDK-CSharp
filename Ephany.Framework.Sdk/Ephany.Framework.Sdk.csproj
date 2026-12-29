@@ -7,7 +7,7 @@
 
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>Ephany.Framework.Sdk</PackageId>
-    <Version>0.3.1</Version>
+    <Version>0.4.0</Version>
     <Authors>Jay Merlan</Authors>
     <Company>Triple Zero Labs, LLC</Company>
     <RepositoryUrl>https://github.com/TripleZeroLabs/Ephany-SDK-CSharp</RepositoryUrl>
@@ -21,7 +21,7 @@
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>ephany;bim;revit;asset-management;sdk;api-client</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Covers the whole Ephany Framework 0.4 API: read and write the catalog, projects, snapshots, standards, vendors, members and users. See https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>Adds the manufacturer ID from Ephany Framework 0.5. Covers the whole API: read and write the catalog, projects, snapshots, standards, vendors, members and users. See https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

@@ -10,6 +10,9 @@ namespace Ephany.Framework.Sdk.Models
     /// </summary>
     public class AssetInput : ResourceInput
     {
+        /// <summary>
+        /// Unique in the workspace, regardless of case from Framework 0.5.0 on.
+        /// </summary>
         public string? TypeId { get => Get<string?>("type_id"); set => Set("type_id", value); }
 
         public int? ManufacturerId { get => Get<int?>("manufacturer_id"); set => Set("manufacturer_id", value); }
@@ -98,11 +101,25 @@ namespace Ephany.Framework.Sdk.Models
     }
 
     /// <summary>
-    /// What can be written to a <see cref="Manufacturer"/>. <see cref="Name"/> is required to create one.
+    /// What can be written to a <see cref="Manufacturer"/>. <see cref="Name"/> and, from Framework 0.5.0,
+    /// <see cref="Code"/> are required to create one.
     /// Set the logo with <see cref="ManufacturerResource.SetLogoAsync"/>.
     /// </summary>
     public class ManufacturerInput : ResourceInput
     {
+        /// <summary>
+        /// Up to 4 characters, unique in the workspace regardless of case. Get an unused one from
+        /// <see cref="ManufacturerResource.SuggestCodeAsync"/>. Servers before Framework 0.5.0 ignore it.
+        /// </summary>
+        public string? Code { get => Get<string?>("code"); set => Set("code", value); }
+
+        /// <summary>
+        /// When an update changes <see cref="Code"/>, also change it at the start of the Type IDs of the
+        /// manufacturer's assets. If any new Type ID is taken, nothing is saved. Without this, Type IDs stay
+        /// as they are. Preview it with <see cref="ManufacturerResource.GetTypeIdChangesAsync"/>.
+        /// </summary>
+        public bool? UpdateTypeIds { get => Get<bool?>("update_type_ids"); set => Set("update_type_ids", value); }
+
         public string? Name { get => Get<string?>("name"); set => Set("name", value); }
 
         public string? Url { get => Get<string?>("url"); set => Set("url", value); }

@@ -1,4 +1,5 @@
 ﻿using Ephany.Framework.Sdk.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -151,6 +152,37 @@ namespace Ephany.Framework.Sdk
     public class ManufacturerResource : Resource<Manufacturer, ManufacturerInput>
     {
         internal ManufacturerResource(EphanyClient client) : base(client, "manufacturers/") { }
+
+        /// <summary>
+        /// Gets an unused <see cref="ManufacturerInput.Code"/> based on a manufacturer's name. It is not
+        /// reserved, so creating the manufacturer can still fail if someone takes it first. Needs
+        /// Framework 0.5.0.
+        /// </summary>
+        public async Task<string> SuggestCodeAsync(string name, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A name is required.", nameof(name));
+            var suggestion = await Client.SendAsync<SuggestedCode>(HttpMethod.Get,
+                ReadRoute($"suggest_code/?name={Uri.EscapeDataString(name)}"), null, ct).ConfigureAwait(false);
+            return suggestion.Code;
+        }
+
+        /// <summary>
+        /// Gets what changing a manufacturer's <see cref="ManufacturerInput.Code"/> would do to its assets'
+        /// Type IDs, without changing anything. To do it, update the manufacturer with
+        /// <see cref="ManufacturerInput.UpdateTypeIds"/>. Needs Framework 0.5.0.
+        /// </summary>
+        public Task<TypeIdChanges> GetTypeIdChangesAsync(int id, string newCode, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(newCode)) throw new ArgumentException("A code is required.", nameof(newCode));
+            return Client.SendAsync<TypeIdChanges>(HttpMethod.Get,
+                ReadRoute($"{id}/type_id_changes/?new_code={Uri.EscapeDataString(newCode)}"), null, ct);
+        }
+
+        private class SuggestedCode
+        {
+            [JsonProperty("code")]
+            public string Code { get; set; } = "";
+        }
 
         /// <summary>
         /// Replaces a manufacturer's logo, or removes it when <paramref name="image"/> is null.

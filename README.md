@@ -12,10 +12,11 @@ The official .NET client for interacting with the **Ephany Framework**. This SDK
 * **Multi-Targeting:** Compatible with .NET Framework 4.8 (legacy Revit versions) and .NET Framework 8 (for Revit 2025 and up).
 
 ## Installation
-*Currently in v0.3.1. See the [changelog](https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md).*
+*Currently in v0.4.0. See the [changelog](https://github.com/TripleZeroLabs/Ephany-SDK-CSharp/blob/master/CHANGELOG.md).*
 
 | SDK | Ephany Framework |
 | --- | --- |
+| 0.4.x | 0.2.0 and later, tested with 0.5.0. Manufacturer IDs need 0.5.0 |
 | 0.2.x, 0.3.x | 0.2.0 and later, tested with 0.4.0 |
 | 0.1.0 | Before 0.2.0. On later servers it only sees the Open Ephany workspace |
 
@@ -170,6 +171,13 @@ var drift = await client.Snapshots.GetDriftAsync(made.Snapshot.Id);
 
 // Where an asset is installed, and what replacing it would cost
 var summary = await client.Assets.GetSummaryAsync(assetId);
+
+// A manufacturer needs an ID of up to 4 characters. Ask for an unused one
+var code = await client.Manufacturers.SuggestCodeAsync("Aurora Systems");
+var maker = await client.Manufacturers.CreateAsync(new ManufacturerInput { Name = "Aurora Systems", Code = code });
+
+// Change the ID, and the prefix of its assets' Type IDs with it
+await client.Manufacturers.UpdateAsync(maker.Id, new ManufacturerInput { Code = "ARS", UpdateTypeIds = true });
 ```
 
 **Measurements.** The API converts them to the user's units, given in `asset.DisplayUnits`. Say which
